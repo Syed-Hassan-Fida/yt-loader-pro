@@ -29,29 +29,18 @@
   <meta name="twitter:description" content="{{ $desc }}">
   <meta name="twitter:image" content="{{ asset('og-image.jpg') }}">
 
-  <!-- JSON-LD -->
-  {{-- <script type="application/ld+json">
-  {
-    "@context":"https://schema.org",
-    "@type":"WebApplication",
-    "name":"YouTube Video Downloader",
-    "url":"{{ config('app.url') ?? url('/') }}",
-    "applicationCategory":"MultimediaApplication",
-    "description":"{{ $desc }}"
-  }
-  </script> --}}
-
   @livewireStyles
   <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
 
   <style>
-    /* Subtle, modern palette */
     :root {
       --brand:#5b8def; --brand2:#7f56d9; --ink:#0f172a; --muted:#64748b; --bg:#f8fafc;
     }
     body { background: var(--bg); color: var(--ink); }
   </style>
+
+  @yield('head')
 </head>
 <body class="min-h-screen flex flex-col">
   <header class="bg-white/80 backdrop-blur sticky top-0 z-40 border-b">
@@ -60,6 +49,7 @@
       <nav class="flex items-center gap-5 text-sm">
         <a href="{{ route('faq') }}" class="hover:text-[var(--brand)]">FAQ</a>
         <a href="{{ route('privacy') }}" class="hover:text-[var(--brand)]">Privacy</a>
+        <a href="{{ route('terms-of-service') }}" class="hover:text-[var(--brand)]">Term of Services</a>
         <a href="{{ route('contact') }}" class="inline-flex items-center rounded-full px-3 py-1.5 bg-[var(--brand)] text-white hover:opacity-90">Contact</a>
       </nav>
     </div>

@@ -9,6 +9,7 @@ class StaticPageController extends Controller
     public function faq()    { return view('pages.faq'); }
     public function privacy(){ return view('pages.privacy'); }
     public function contact(){ return view('pages.contact'); }
+    public function termsOfService(){ return view('pages.terms-of-service'); }
 
     public function submitContact(Request $request)
     {

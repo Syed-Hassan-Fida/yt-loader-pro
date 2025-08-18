@@ -12,13 +12,37 @@ Artisan::command('inspire', function () {
 
 
 Artisan::command('generate:sitemap', function () {
-    Sitemap::create()
-        ->add(Url::create('/')
-            ->setLastModificationDate(now())
-            ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)
-            ->setPriority(1.0))
-        ->add('/faq')
-        ->add('/privacy-policy')
-        ->add('/contact')
-        ->writeToFile(public_path('sitemap.xml'));
+    $sitemap = Sitemap::create();
+
+    // Static Pages
+    $sitemap->add(Url::create('/')
+        ->setLastModificationDate(now())
+        ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)
+        ->setPriority(1.0));
+
+    $sitemap->add(Url::create('/faq')
+        ->setLastModificationDate(now())
+        ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)
+        ->setPriority(0.8));
+
+    $sitemap->add(Url::create('/privacy')
+        ->setLastModificationDate(now())
+        ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)
+        ->setPriority(0.8));
+
+    $sitemap->add(Url::create('/contact')
+        ->setLastModificationDate(now())
+        ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)
+        ->setPriority(0.8));
+
+    // Add additional static pages here
+    $sitemap->add(Url::create('/about')
+        ->setLastModificationDate(now())
+        ->setChangeFrequency(Url::CHANGE_FREQUENCY_MONTHLY)
+        ->setPriority(0.6));
+
+    // Write to the public folder
+    $sitemap->writeToFile(public_path('sitemap.xml'));
+
+    $this->info('Sitemap has been generated successfully!');
 });
