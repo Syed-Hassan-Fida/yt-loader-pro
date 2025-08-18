@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   @php
-    $meta = $meta ?? [];
-    $title = $meta['title'] ?? 'YouTube Downloader';
-    $desc  = $meta['description'] ?? 'Download YouTube videos in multiple formats.';
-    $keywords = $meta['keywords'] ?? 'youtube downloader, mp4, mp3';
-    $canonical = url()->current();
+  $meta = $meta ?? [];
+  $title = $meta['title'] ?? 'YouTube Downloader';
+  $desc = $meta['description'] ?? 'Download YouTube videos in multiple formats.';
+  $keywords = $meta['keywords'] ?? 'youtube downloader, mp4, mp3';
+  $canonical = url()->current();
   @endphp
 
   <meta charset="utf-8">
@@ -35,32 +36,54 @@
 
   <style>
     :root {
-      --brand:#5b8def; --brand2:#7f56d9; --ink:#0f172a; --muted:#64748b; --bg:#f8fafc;
+      --brand: #5b8def;
+      --brand2: #7f56d9;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --bg: #f8fafc;
     }
-    body { background: var(--bg); color: var(--ink); }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .header,
+    .footer {
+      background: var(--bg);
+      color: var(--ink);
+    }
   </style>
 
   @yield('head')
 </head>
+
 <body class="min-h-screen flex flex-col">
-  <header class="bg-white/80 backdrop-blur sticky top-0 z-40 border-b">
+
+  <!-- Header -->
+  <header class="bg-white/80 backdrop-blur sticky top-0 z-40 border-b shadow-lg">
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-      <a href="{{ route('home') }}" class="font-bold text-lg">YT-Loader</a>
+      <a href="{{ route('home') }}" class="font-bold text-lg text-[var(--brand)]">YT-Loader</a>
       <nav class="flex items-center gap-5 text-sm">
         <a href="{{ route('faq') }}" class="hover:text-[var(--brand)]">FAQ</a>
         <a href="{{ route('privacy') }}" class="hover:text-[var(--brand)]">Privacy</a>
-        <a href="{{ route('terms-of-service') }}" class="hover:text-[var(--brand)]">Term of Services</a>
-        <a href="{{ route('contact') }}" class="inline-flex items-center rounded-full px-3 py-1.5 bg-[var(--brand)] text-white hover:opacity-90">Contact</a>
+        <a href="{{ route('terms-of-service') }}" class="hover:text-[var(--brand)]">Terms</a>
+        <a href="{{ route('contact') }}"
+          class="inline-flex items-center rounded-full px-3 py-1.5 bg-[var(--brand)] text-white hover:opacity-90">Contact</a>
       </nav>
     </div>
   </header>
 
+  <!-- Main Content -->
   <main class="flex-1">
     @yield('content')
   </main>
 
+  <!-- Footer -->
   <footer class="border-t bg-white">
-    <div class="max-w-6xl mx-auto px-4 py-8 text-sm text-[var(--muted)] flex flex-col sm:flex-row gap-3 justify-between">
+    <div
+      class="max-w-6xl mx-auto px-4 py-8 text-sm text-[var(--muted)] flex flex-col sm:flex-row gap-3 justify-between">
       <p>© {{ date('Y') }} YT-Loader. For personal use only. Respect rights & platform TOS.</p>
       <div class="flex gap-4">
         <a href="/sitemap.xml" class="hover:text-[var(--brand2)]">Sitemap</a>
@@ -72,4 +95,5 @@
   @livewireScripts
 
 </body>
+
 </html>

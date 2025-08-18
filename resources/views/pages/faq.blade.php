@@ -31,47 +31,50 @@
 
 @section('head')
     <script type="application/ld+json">
-        {!! $schema->toScript() !!}
-    </script>
+            {!! $schema->toScript() !!}
+        </script>
 @endsection
 
-@php($meta = ['title'=>'FAQ – Y2Max Video Downloader','description'=>'Frequently asked questions about Y2Max, the free YouTube downloader.'])
+@php($meta = ['title' => 'FAQ – Y2Max Video Downloader', 'description' => 'Frequently asked questions about Y2Max, the free YouTube downloader.'])
 
 @section('content')
-<div class="max-w-4xl mx-auto px-4 py-12">
-    <h1 class="text-4xl font-extrabold text-center text-gray-800 mb-6">Frequently Asked Questions (FAQ)</h1>
+    <div class="max-w-4xl mx-auto px-4 py-12">
+        <h1 class="text-4xl font-extrabold text-center text-gray-800 mb-6">Frequently Asked Questions (FAQ)</h1>
 
-    <div class="space-y-6">
-        @foreach ($faqs as $faq)
-        <div class="border-b-2 py-4">
-            <button class="w-full text-left text-xl font-semibold text-gray-900 focus:outline-none flex justify-between items-center" onclick="toggleAnswer('{{ $loop->index }}')">
-                <span>{{ $faq['question'] }}</span>
-                <span id="arrow-{{ $loop->index }}" class="transform transition-transform duration-300">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
-                    </svg>
-                </span>
-            </button>
-            <div id="answer-{{ $loop->index }}" class="text-gray-700 mt-2 hidden">
-                <p>{!! nl2br(e($faq['answer'])) !!}</p>
-            </div>
+        <div class="space-y-6">
+            @foreach ($faqs as $faq)
+                <div class="border-b-2 py-4">
+                    <button
+                        class="w-full text-left text-xl font-semibold text-gray-900 focus:outline-none flex justify-between items-center"
+                        onclick="toggleAnswer('{{ $loop->index }}')">
+                        <span>{{ $faq['question'] }}</span>
+                        <span id="arrow-{{ $loop->index }}" class="transform transition-transform duration-300">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </span>
+                    </button>
+                    <div id="answer-{{ $loop->index }}" class="text-gray-700 mt-2 hidden">
+                        <p>{!! nl2br(e($faq['answer'])) !!}</p>
+                    </div>
+                </div>
+            @endforeach
         </div>
-        @endforeach
     </div>
-</div>
 
-<script>
-    function toggleAnswer(index) {
-        const answer = document.getElementById('answer-' + index);
-        const arrow = document.getElementById('arrow-' + index);
+    <script>
+        function toggleAnswer(index) {
+            const answer = document.getElementById('answer-' + index);
+            const arrow = document.getElementById('arrow-' + index);
 
-        answer.classList.toggle('hidden');
-        
-        if (answer.classList.contains('hidden')) {
-            arrow.classList.remove('rotate-180');
-        } else {
-            arrow.classList.add('rotate-180');
+            answer.classList.toggle('hidden');
+
+            if (answer.classList.contains('hidden')) {
+                arrow.classList.remove('rotate-180');
+            } else {
+                arrow.classList.add('rotate-180');
+            }
         }
-    }
-</script>
+    </script>
 @endsection
