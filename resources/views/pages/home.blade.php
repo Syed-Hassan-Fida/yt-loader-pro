@@ -3,96 +3,90 @@
     use Spatie\SchemaOrg\Schema;
 
     $schema = Schema::webPage()
-        ->name('Home Page')
-        ->description('Welcome to the homepage of our website.')
+        ->name('YouTube Downloader – Fast & Free')
+        ->description('YTLoader Pro lets you download YouTube videos in MP4, MP3, HD & 4K instantly. 100% free and secure.')
         ->url(route('home'))
-        ->image(url('/images/homepage-image.jpg'));
+        ->image(url('/images/placeholder-hero.jpg'));
 @endphp
 
-@php($meta = ['title' => 'Home Page – YouTube Downloader', 'description' => 'Welcome to the homepage of our YouTube downloader.'])
+@php($meta = [
+    'title' => 'YTLoader Pro – Free YouTube Video & MP3 Downloader',
+    'description' => 'Download YouTube videos and audio in MP4, MP3, HD & 4K. Fast, free, secure & unlimited. Try YTLoader Pro now!',
+])
 
 @section('head')
-    <script type="application/ld+json">
-            {!! $schema->toScript() !!}
-        </script>
+<script type="application/ld+json">{!! $schema->toScript() !!}</script>
 @endsection
 
 @section('content')
-    @livewire('you-tube-downloader')
 
-    <!-- Why Choose Us Section -->
-    <section class="py-16 bg-gray-100">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 class="text-3xl font-extrabold text-center text-gray-900 mb-8">Why Choose YT-Loader?</h2>
-            <div class="flex flex-wrap justify-center gap-12">
-                <div class="w-full sm:w-1/2 lg:w-1/3 p-6">
-                    <div class="bg-white p-6 rounded-xl shadow-lg text-center">
-                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Secure & Reliable</h3>
-                        <p class="text-gray-600">We ensure the privacy and security of your data. You can trust us to keep
-                            your information safe.</p>
-                    </div>
-                </div>
-                <div class="w-full sm:w-1/2 lg:w-1/3 p-6">
-                    <div class="bg-white p-6 rounded-xl shadow-lg text-center">
-                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Unlimited Downloads</h3>
-                        <p class="text-gray-600">Download as much content as you want with no limits or hidden fees.
-                            Unlimited video downloads, forever free.</p>
-                    </div>
-                </div>
-                <div class="w-full sm:w-1/2 lg:w-1/3 p-6">
-                    <div class="bg-white p-6 rounded-xl shadow-lg text-center">
-                        <h3 class="text-xl font-semibold text-gray-800 mb-4">High-Quality Downloads</h3>
-                        <p class="text-gray-600">We provide the best quality downloads for videos and audio. Choose from a
-                            variety of formats and resolutions to match your needs.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+<!-- Hero -->
+<section class="relative bg-gradient-to-r from-[var(--brand)] to-[var(--brand2)] text-white py-20">
+  <div class="max-w-5xl mx-auto text-center px-6">
+    <h1 class="text-4xl sm:text-6xl font-extrabold mb-6">Download YouTube Videos & Audio – <span class="underline decoration-yellow-400">Free & Fast</span></h1>
+    <p class="text-lg sm:text-xl mb-8 max-w-3xl mx-auto">YTLoader Pro is the #1 YouTube downloader for MP4, MP3, HD, and 4K videos. No ads, no limits, no registration – just paste your link and download instantly.</p>
+    <a href="#download" class="inline-block px-8 py-4 bg-white text-gray-900 font-semibold rounded-xl shadow hover:bg-gray-200 transition">Start Downloading Now</a>
+    <img src="/images/youtube.jpg" alt="YouTube Downloader Fast Free" class="mt-12 mx-auto rounded-2xl shadow-xl w-full max-w-3xl">
+  </div>
+</section>
 
-    <!-- Testimonials Section -->
-    <section class="bg-blue-50 py-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 class="text-3xl font-extrabold text-gray-900 mb-6">What Our Users Say</h2>
-            <div class="flex flex-wrap justify-center gap-8">
-                <div class="w-full sm:w-1/3 p-6">
-                    <div class="bg-white p-6 rounded-xl shadow-lg">
-                        <p class="text-gray-600 mb-4">“Y2Max Downloader made it so easy for me to get my favorite videos and
-                            music in the format I wanted. I love it!”</p>
-                        <p class="font-semibold text-gray-800">John D.</p>
-                        <p class="text-sm text-gray-500">Music Enthusiast</p>
-                    </div>
-                </div>
-                <div class="w-full sm:w-1/3 p-6">
-                    <div class="bg-white p-6 rounded-xl shadow-lg">
-                        <p class="text-gray-600 mb-4">“I use it all the time for YouTube downloads. It's quick, hassle-free,
-                            and I can download without any registration.”</p>
-                        <p class="font-semibold text-gray-800">Jane S.</p>
-                        <p class="text-sm text-gray-500">Tech Blogger</p>
-                    </div>
-                </div>
-                <div class="w-full sm:w-1/3 p-6">
-                    <div class="bg-white p-6 rounded-xl shadow-lg">
-                        <p class="text-gray-600 mb-4">“The best part is the ability to download videos and audio separately.
-                            Great tool!”</p>
-                        <p class="font-semibold text-gray-800">Mark F.</p>
-                        <p class="text-sm text-gray-500">Video Creator</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+@livewire('you-tube-downloader')
 
-    <!-- Call to Action -->
-    <section class="bg-yellow-500 py-16 text-center">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 class="text-3xl font-extrabold text-white mb-4">Get Started Now!</h2>
-            <p class="text-lg text-white mb-6">Start downloading your favorite YouTube videos in any format, free and fast!
-            </p>
-            <a href="#download"
-                class="inline-block bg-white text-gray-800 font-semibold py-3 px-6 rounded-xl hover:bg-gray-200 transition-all">Start
-                Downloading</a>
-        </div>
-    </section>
+<!-- Why Choose Us -->
+<section class="py-20 bg-gray-50">
+  <div class="max-w-7xl mx-auto px-6">
+    <h2 class="text-3xl sm:text-4xl font-bold text-center text-gray-900 mb-14">Why Millions Trust YTLoader Pro?</h2>
+    <div class="grid md:grid-cols-3 gap-10">
+      <div class="bg-white p-8 rounded-2xl shadow hover:shadow-xl transition text-center">
+        <img src="/images/youtube.jpg" class="mx-auto w-16 mb-6" alt="Secure YouTube Downloader">
+        <h3 class="text-xl font-semibold mb-3">Secure & Private</h3>
+        <p class="text-gray-600">We never track your downloads. 100% safe, private, and ad-free YouTube downloader.</p>
+      </div>
+      <div class="bg-white p-8 rounded-2xl shadow hover:shadow-xl transition text-center">
+        <img src="/images/youtube.jpg" class="mx-auto w-16 mb-6" alt="Unlimited YouTube Downloads">
+        <h3 class="text-xl font-semibold mb-3">Unlimited Downloads</h3>
+        <p class="text-gray-600">Download as many videos as you want – MP4, MP3, HD, and more. Always free.</p>
+      </div>
+      <div class="bg-white p-8 rounded-2xl shadow hover:shadow-xl transition text-center">
+        <img src="/images/youtube.jpg" class="mx-auto w-16 mb-6" alt="High Quality YouTube Downloader">
+        <h3 class="text-xl font-semibold mb-3">HD & 4K Quality</h3>
+        <p class="text-gray-600">Choose the best quality for your needs – from 144p up to 4K Ultra HD video downloads.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section class="py-20 bg-white">
+  <div class="max-w-6xl mx-auto px-6 text-center">
+    <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-12">What Real Users Say</h2>
+    <div class="grid md:grid-cols-3 gap-10">
+      <div class="bg-gray-50 p-8 rounded-2xl shadow">
+        <img src="/images/youtube.jpg" alt="John review" class="w-16 h-16 rounded-full mx-auto mb-4">
+        <p class="text-gray-600 mb-4">“YTLoader Pro is hands down the fastest YouTube downloader I’ve ever used. Zero ads and unlimited downloads!”</p>
+        <p class="font-semibold">John D.</p><span class="text-sm text-gray-500">Music Enthusiast</span>
+      </div>
+      <div class="bg-gray-50 p-8 rounded-2xl shadow">
+        <img src="/images/youtube.jpg" alt="Jane review" class="w-16 h-16 rounded-full mx-auto mb-4">
+        <p class="text-gray-600 mb-4">“I can download MP4 or MP3 instantly without signup. Perfect for content creators like me.”</p>
+        <p class="font-semibold">Jane S.</p><span class="text-sm text-gray-500">Tech Blogger</span>
+      </div>
+      <div class="bg-gray-50 p-8 rounded-2xl shadow">
+        <img src="/images/youtube.jpg" alt="Mark review" class="w-16 h-16 rounded-full mx-auto mb-4">
+        <p class="text-gray-600 mb-4">“Finally, a YouTube downloader that delivers HD and 4K videos in seconds. Highly recommend!”</p>
+        <p class="font-semibold">Mark F.</p><span class="text-sm text-gray-500">Video Creator</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="bg-gradient-to-r from-yellow-400 to-yellow-500 py-20 text-center text-gray-900">
+  <div class="max-w-4xl mx-auto px-6">
+    <h2 class="text-3xl sm:text-4xl font-extrabold mb-4">Download Your Favorite YouTube Videos Today</h2>
+    <p class="text-lg mb-8">Paste your YouTube link, choose MP4 or MP3, and start downloading instantly – 100% free & unlimited.</p>
+    <a href="#download" class="inline-block px-8 py-4 bg-white text-gray-900 font-bold rounded-xl shadow hover:bg-gray-200 transition">Start Free Download</a>
+  </div>
+</section>
 
 @endsection

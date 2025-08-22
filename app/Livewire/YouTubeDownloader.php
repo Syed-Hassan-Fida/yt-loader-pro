@@ -4,21 +4,17 @@ namespace App\Livewire;
 
 use Livewire\Component;
 use App\Services\YtDlpService;
+use App\Traits\HandlesYoutubeMetadata;
 use Illuminate\Support\Str;
 
 class YouTubeDownloader extends Component
 {
+    use HandlesYoutubeMetadata;
+
     public string $url = '';
     public array $video = [];
-    public array $formats = [];
-    public array $audio = [];
-    public array $videoAudio = [];
-    public array $videoOnly = [];
     public ?string $error = null;
-    public string $status = 'idle'; // idle, fetching, completed, failed
-    public int $progress = 0;
-    public ?string $jobId = null;
-    public bool $processing = false;
+    public string $status = 'idle'; // idle, fetching, completed, failed, cancelled
 
     protected $rules = [
         'url' => ['required', 'url', 'regex:/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\//i'],
@@ -26,7 +22,7 @@ class YouTubeDownloader extends Component
 
     public function submit(YtDlpService $yt)
     {
-        $this->reset(['video', 'formats', 'audio', 'videoAudio', 'videoOnly', 'error']);
+        $this->resetExcept('url');
         $this->validate();
 
         $this->status = 'fetching';
@@ -39,6 +35,7 @@ class YouTubeDownloader extends Component
         if ($duration > 5000) { // 1 hour
             $this->error = "Videos longer than 1 hour are not supported";
             $this->status = 'failed';
+            $this->processing = false;
             return;
         }
 
@@ -55,86 +52,78 @@ class YouTubeDownloader extends Component
             $this->processMetadata($data);
             $this->status = 'completed';
         } catch (\Throwable $e) {
-            \Log::error('yt-dlp error: ' . $e->getMessage());
-            $this->error = 'Could not fetch video details. Please try a shorter video.';
-            $this->status = 'failed';
+            $this->handleError($e);
         } finally {
             $this->processing = false;
         }
     }
 
-
-    protected function processMetadata($data)
-    {
-        if (!$data) {
-            $this->error = 'Could not fetch video details. The link might be invalid or blocked.';
-            return;
-        }
-
-        $this->video = [
-            'id' => $data['id'] ?? null,
-            'title' => $data['title'] ?? 'Untitled',
-            'thumbnail' => $data['thumbnail'] ?? null,
-            'uploader' => $data['uploader'] ?? '',
-            'duration' => $data['duration_string'] ?? ($data['duration'] ?? ''),
-            'tags' => $data['tags'] ?? [],
-        ];
-
-        $this->formats = $data['formats'] ?? [];
-        $this->videoAudio = [];
-        $this->videoOnly = [];
-        $this->audio = [];
-
-        $totalFormats = count($this->formats);
-        $processed = 0;
-
-        foreach ($this->formats as $f) {
-            $hasAudio = isset($f['acodec']) && $f['acodec'] !== 'none';
-            $hasVideo = isset($f['vcodec']) && $f['vcodec'] !== 'none';
-
-            $f['label'] = trim(($f['format_note'] ?? '') . ' ' . ($f['resolution'] ?? ''));
-
-            if ($hasVideo && $hasAudio) {
-                $this->videoAudio[] = $f;
-            } elseif ($hasVideo && !$hasAudio) {
-                $this->videoOnly[] = $f;
-            } elseif (!$hasVideo && $hasAudio) {
-                $this->audio[] = $f;
-            }
-
-            $processed++;
-            $progress = 30 + (($processed / $totalFormats) * 70);
-            $this->progress = min(100, (int) $progress);
-            $this->dispatch('progress-updated', progress: $this->progress);
-        }
-    }
-
-    public function cancelProcessing()
-    {
-        if ($this->processing) {
-            $this->status = 'cancelled';
-            $this->error = 'Processing was cancelled by user';
-            $this->processing = false;
-        }
-    }
-
+    // Component
     public function download(string $videoId, string $itag, YtDlpService $yt)
     {
-        $url = "https://www.youtube.com/watch?v={$videoId}";
-        $tmpDir = storage_path('app/downloads');
-        if (!is_dir($tmpDir))
-            mkdir($tmpDir, 0775, true);
+        try {
+            $filePath = $yt->downloadFormat(
+                "https://www.youtube.com/watch?v={$videoId}",
+                (int) $itag,
+                storage_path("app/downloads/{$videoId}_{$itag}_%(title)s.%(ext)s")
+            );
 
-        $outTpl = $tmpDir . DIRECTORY_SEPARATOR . '%(title)s.%(ext)s';
-        $filePath = $yt->downloadFormat($url, (int) $itag, $outTpl);
+            if (!$filePath || !file_exists($filePath)) {
+                $this->error = 'Unable to download the selected format. Try again...';
+                return;
+            }
 
-        if (!$filePath || !file_exists($filePath)) {
-            $this->error = 'Unable to download the selected format. Try Again...';
-            return;
+            return response()->download($filePath)->deleteFileAfterSend(true);
+        } catch (\Throwable $e) {
+            \Log::error("Download error: {$e->getMessage()}");
+            $this->error = "Something went wrong. Please try again.";
         }
-
-        return response()->download($filePath)->deleteFileAfterSend(true);
     }
+
+
+    public function downloadSubtitle(string $videoId, YtDlpService $yt, string $lang = 'en-US')
+    {
+        try {
+            // Generate unique filename pattern
+            $filenamePattern = "sub_{$videoId}_{$lang}_" . time() . '.%(ext)s';
+            $outputPath = storage_path('app/downloads') . DIRECTORY_SEPARATOR . $filenamePattern;
+    
+            $filePath = $yt->downloadSubtitle(
+                "https://www.youtube.com/watch?v={$videoId}",
+                $lang,
+                $outputPath
+            );
+    
+            if (!$filePath) {
+                // Generate new filename pattern for auto-subs
+                $autoFilenamePattern = "sub_{$videoId}_{$lang}_auto_" . time() . '.%(ext)s';
+                $autoOutputPath = storage_path('app/downloads') . DIRECTORY_SEPARATOR . $autoFilenamePattern;
+                
+                $filePath = $yt->downloadAutoSubtitle(
+                    "https://www.youtube.com/watch?v={$videoId}",
+                    $lang,
+                    $autoOutputPath
+                );
+            }
+    
+            if (!$filePath) {
+                $this->error = "No subtitles found for language: {$lang}";
+                return;
+            }
+    
+            return $filePath;
+    
+        } catch (\Throwable $e) {
+            $this->error = "Subtitle download failed: " . $e->getMessage();
+            \Log::error("Subtitle download error", [
+                'videoId' => $videoId,
+                'lang' => $lang,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+        }
+    }
+
 
     public function render()
     {
