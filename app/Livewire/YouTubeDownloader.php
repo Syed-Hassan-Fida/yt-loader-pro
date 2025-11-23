@@ -24,24 +24,8 @@ class YouTubeDownloader extends Component
 
     public function submit(YtDlpService $yt): void
     {
-        // Reset all previous data immediately when searching for a new URL
-        // This ensures UI refreshes and old video data is hidden
-        $this->video = [];
-        $this->formats = [];
-        $this->videoAudio = [];
-        $this->videoOnly = [];
-        $this->audio = [];
-        $this->error = null;
-        $this->status = 'idle';
-        $this->progress = 0;
-        $this->processing = false;
-        $this->jobId = null;
-        
-        // Reset other properties
-        $this->resetExcept('url');
-        
         $this->validate();
-        
+
         // Set new status after reset to trigger UI refresh
         $this->status = 'fetching';
         $this->progress = 0;
@@ -83,7 +67,7 @@ class YouTubeDownloader extends Component
     {
         // Clear any previous error messages
         $this->error = null;
-        
+
         if ($itag !== 'best' && !$this->hasFormatId($itag)) {
             $this->error = 'Selected format is not available. Please refresh formats.';
             return null;
@@ -92,7 +76,7 @@ class YouTubeDownloader extends Component
         try {
             // Clean up old downloads for this video (older than 1 hour)
             $this->cleanupOldDownloads($videoId);
-            
+
             if ($itag === 'best') {
                 // Download best quality using yt-dlp's best format selector
                 $response = $yt->downloadBestQuality(
@@ -105,7 +89,7 @@ class YouTubeDownloader extends Component
                 }
                 return $response;
             }
-            
+
             $filePath = $yt->downloadFormat(
                 "https://www.youtube.com/watch?v={$videoId}",
                 (int) $itag,
@@ -119,7 +103,7 @@ class YouTubeDownloader extends Component
 
             // Clear error on successful download
             $this->error = null;
-            
+
             return response()->download($filePath)->deleteFileAfterSend(true);
         } catch (\Throwable $e) {
             $this->error = $e->getMessage(); // surface enriched message
@@ -130,7 +114,7 @@ class YouTubeDownloader extends Component
             return null;
         }
     }
-    
+
     protected function cleanupOldDownloads(string $videoId): void
     {
         try {
@@ -138,15 +122,15 @@ class YouTubeDownloader extends Component
             if (!is_dir($downloadDir)) {
                 return;
             }
-            
+
             // Clean up files matching the videoId pattern (including subtitle files)
             $patterns = [
                 $downloadDir . '/' . $videoId . '_*',
                 $downloadDir . '/sub_' . $videoId . '_*',
             ];
-            
+
             $now = time();
-            
+
             foreach ($patterns as $pattern) {
                 $files = glob($pattern);
                 foreach ($files as $file) {
@@ -174,16 +158,16 @@ class YouTubeDownloader extends Component
         try {
             // Clear any previous error messages
             $this->error = null;
-            
+
             // Clean up old subtitle downloads
             $this->cleanupOldDownloads($videoId . '_sub');
-            
+
             // Use a simpler filename pattern that yt-dlp can work with
             $filenamePattern = "sub_{$videoId}_{$lang}_" . time() . '.%(ext)s';
             $outputPath = storage_path('app/downloads') . DIRECTORY_SEPARATOR . $filenamePattern;
-            
+
             $response = $yt->downloadSubtitle("https://www.youtube.com/watch?v={$videoId}", $lang, $outputPath);
-            
+
             if (!$response) {
                 // Try with just the language code (en instead of en-US)
                 $langCode = explode('-', $lang)[0];
@@ -192,16 +176,16 @@ class YouTubeDownloader extends Component
                     $outputPath2 = storage_path('app/downloads') . DIRECTORY_SEPARATOR . $filenamePattern2;
                     $response = $yt->downloadSubtitle("https://www.youtube.com/watch?v={$videoId}", $langCode, $outputPath2);
                 }
-                
+
                 if (!$response) {
                     $this->error = "No subtitles found for language: {$lang}";
                     return null;
                 }
             }
-            
+
             // Clear error on successful download
             $this->error = null;
-            
+
             return $response;
         } catch (\Throwable $e) {
             $this->error = 'Subtitle download failed: ' . $e->getMessage();

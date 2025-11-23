@@ -34,17 +34,6 @@ trait HandlesYoutubeMetadata
         $this->categorizeFormats();
     }
 
-    public function resetMetadata(): void
-    {
-        $this->formats = [];
-        $this->audio = [];
-        $this->videoAudio = [];
-        $this->videoOnly = [];
-        $this->progress = 0;
-        $this->jobId = null;
-        $this->processing = false;
-    }
-
     protected function extractSubtitles(array $data): array
     {
         $subtitles = [];
