@@ -12,7 +12,8 @@
         "livewire/livewire": "^3.6",
         "spatie/laravel-sitemap": "^7.3",
         "spatie/schema-org": "^3.23",
-        "symfony/process": "^7.3"
+        "symfony/process": "^7.3",
+        "ext-zip": "*"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

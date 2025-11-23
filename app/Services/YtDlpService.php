@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Symfony\Component\Process\Process;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
+use Illuminate\Support\Facades\Log;
 
 class YtDlpService
 {
@@ -99,34 +100,44 @@ class YtDlpService
                 $outputTemplate,
                 '--no-warnings',
                 '--no-call-home',
-                '--restrict-filenames', // prevent weird characters
-                '--no-playlist',       // avoid downloading whole playlists accidentally
+                '--restrict-filenames',
+                '--no-playlist',
                 $url
             ]);
-
             $process->setTimeout(600);
             $process->run();
 
             if (!$process->isSuccessful()) {
-                throw new \Exception("Download failed: " . $process->getErrorOutput());
+                $stderr = $process->getErrorOutput();
+                if (str_contains($stderr, 'Requested format is not available')) {
+                    // Get list of available formats for user feedback
+                    $listProcess = new Process([$this->bin, '-F', $url]);
+                    $listProcess->setTimeout(120);
+                    $listProcess->run();
+                    $available = [];
+                    if ($listProcess->isSuccessful()) {
+                        foreach (explode("\n", $listProcess->getOutput()) as $line) {
+                            if (preg_match('/^\s*(\d+)\s+/', $line, $m)) {
+                                $available[] = $m[1];
+                            }
+                        }
+                    }
+                    $availMsg = empty($available) ? 'No formats parsed' : 'Available itags: ' . implode(', ', $available);
+                    throw new \Exception("Format itag {$itag} unavailable. {$availMsg}");
+                }
+                throw new \Exception("Download failed: " . $stderr);
             }
 
-            // yt-dlp already resolves the filename from template, 
-            // so we just need to find it safely
-            $outputDir = dirname($outputTemplate);
             $pattern = str_replace(['%(title)s', '%(ext)s'], ['*', '*'], $outputTemplate);
             $files = glob($pattern);
-
             if (!$files || count($files) === 0) {
                 return null;
             }
-
-            return $files[0]; // should match the intended file
+            return $files[0];
         } catch (\Exception $e) {
             throw $e;
         }
     }
-
 
 
     public function fetchSubtitlesList(string $url): ?array
@@ -181,7 +192,7 @@ class YtDlpService
             $process->run();
 
             // Log output for debugging
-            \Log::debug("Subtitle download output", [
+            Log::debug("Subtitle download output", [
                 'command' => $process->getCommandLine(),
                 'output' => $process->getOutput(),
                 'error' => $process->getErrorOutput()
@@ -191,7 +202,7 @@ class YtDlpService
             $files = glob(dirname($outputTemplate) . '/' . $basePattern . '.srt');
 
             if (empty($files)) {
-                \Log::warning("No subtitle files found", [
+                Log::warning("No subtitle files found", [
                     'pattern' => $basePattern . '.srt',
                     'files' => glob(dirname($outputTemplate) . '/*')
                 ]);
@@ -205,7 +216,7 @@ class YtDlpService
             return $this->createZipResponse($srtFile);
 
         } catch (\Throwable $e) {
-            \Log::error("Subtitle download exception", ['error' => $e->getMessage()]);
+            Log::error("Subtitle download exception", ['error' => $e->getMessage()]);
             throw $e;
         }
     }
@@ -267,7 +278,7 @@ class YtDlpService
             $process->setTimeout(600);
             $process->run();
 
-            \Log::debug("Auto subtitle download output", [
+            Log::debug("Auto subtitle download output", [
                 'command' => $process->getCommandLine(),
                 'output' => $process->getOutput(),
                 'error' => $process->getErrorOutput()
@@ -277,7 +288,7 @@ class YtDlpService
             $files = glob(dirname($outputTemplate) . '/' . $basePattern . '.srt');
 
             if (empty($files)) {
-                \Log::warning("No auto subtitle files found", [
+                Log::warning("No auto subtitle files found", [
                     'pattern' => $basePattern . '.srt'
                 ]);
                 return null;
@@ -289,7 +300,7 @@ class YtDlpService
             return $this->createZipResponse($srtFile);
 
         } catch (\Throwable $e) {
-            \Log::error("Auto subtitle download exception", ['error' => $e->getMessage()]);
+            Log::error("Auto subtitle download exception", ['error' => $e->getMessage()]);
             throw $e;
         }
     }
