@@ -1,8 +1,8 @@
 <section class="relative" id="download">
     <div class="max-w-4xl mx-auto px-4 pt-12 pb-8 text-center">
 
-        <form wire:submit.prevent="submit" class="mt-8" wire:loading.class="opacity-60 pointer-events-none">
-            <div class="flex flex-col sm:flex-row gap-3">
+        <form wire:submit.prevent="submit" class="mt-8" wire:ignore.self>
+            <div class="flex flex-col sm:flex-row gap-3" wire:loading.target="submit" wire:loading.class="opacity-60 pointer-events-none">
                 <input type="url" wire:model.defer="url" placeholder="https://www.youtube.com/watch?v=..."
                     class="flex-1 rounded-xl border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[var(--brand)]"
                     aria-label="YouTube URL">
@@ -40,8 +40,8 @@
         @endif
     </div>
 
-    @if (!empty($video) && $status === 'completed')
-        <div class="max-w-6xl mx-auto px-4 pb-16">
+    @if (!empty($video) && !empty($video['id']) && $status === 'completed' && !$processing)
+        <div class="max-w-6xl mx-auto px-4 pb-16" wire:loading.remove wire:target="submit">
             <div class="bg-white rounded-2xl shadow p-4 md:p-6">
                 <div class="flex flex-col md:flex-row gap-6">
                     <div class="md:w-1/3">
@@ -64,15 +64,26 @@
                                 </div>
                             @endif
                             @if($video['id'])
-                                <x-download-button action="download('{{ $video['id'] }}', '18')"
-                                    target="download('{{ $video['id'] }}', '18')" label="Download Original (MP4 360p)"
-                                    class="mt-3 rounded-lg border px-3 py-2 hover:bg-gray-50 text-sm" />
+                                <div class="mt-3 space-y-2">
+                                    <x-download-button action="download('{{ $video['id'] }}', 'best')"
+                                        target="download('{{ $video['id'] }}', 'best')" label="Download Best Quality"
+                                        class="w-full rounded-lg bg-blue-600 text-white px-3 py-2 hover:bg-blue-700 text-sm font-medium" />
+                                </div>
                             @endif
-                            {{-- @if($video['id'])
-                                <x-download-button action="downloadSubtitle('{{ $video['id'] }}')"
-                                    target="downloadSubtitle('{{ $video['id'] }}')" label="Download Subtitles (EN)"
-                                    class="mt-3 rounded-lg border px-3 py-2 hover:bg-gray-50 text-sm" />
-                            @endif --}}
+                            @if($video['id'] && !empty($video['subtitles']))
+                                <div class="mt-3">
+                                    <p class="text-xs text-gray-600 mb-2">Available Subtitles:</p>
+                                    <div class="flex flex-wrap gap-2">
+                                        @foreach($video['subtitles'] as $subtitle)
+                                            <x-download-button 
+                                                action="downloadSubtitle('{{ $video['id'] }}', '{{ $subtitle['code'] }}')"
+                                                target="downloadSubtitle('{{ $video['id'] }}', '{{ $subtitle['code'] }}')" 
+                                                label="{{ $subtitle['name'] }}{{ $subtitle['auto'] ? ' (Auto)' : '' }}"
+                                                class="text-xs rounded-lg border px-2 py-1 hover:bg-gray-50" />
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
                         </div>
                     </div>
 
